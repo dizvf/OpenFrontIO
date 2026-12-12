@@ -1,3 +1,4 @@
+import ejs from "ejs";
 import {
   type AssetManifest,
   buildAssetUrl,
@@ -355,6 +356,12 @@ export default defineConfig(({ mode }) => {
         assetManifest[fileName] = `/${fileName}`;
       }
       writePublicAssetManifest(outDir, assetManifest);
+      if (process.env.BEACON_BUILD) {
+        const page = path.join(outDir, "index.html");
+        fs.writeFileSync(page, ejs.render(fs.readFileSync(page,"utf8"), {
+          ...htmlAssetData, cdnBaseRaw: "", gitCommit: JSON.stringify(process.env.BEACON_BUILD)
+        }));
+      }
     },
   });
 
