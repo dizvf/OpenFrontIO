@@ -47,6 +47,7 @@ import {
 import { ZbContext } from "@openfront/zbin";
 import { ClientEnv, NoServerError } from "src/client/ClientEnv";
 import { getPlayToken } from "./Auth";
+import { room } from "./BeaconRooms";
 import { LobbyConfig } from "./ClientGameRunner";
 import { clientDevice, clientPlatform } from "./ClientPlatform";
 import { isDesktopShell } from "./DesktopShell";
@@ -303,6 +304,7 @@ export class Transport {
     // If gameRecord is not null, we are replaying an archived game.
     // For multiplayer games, GameConfig is not known until game starts.
     this.isLocal =
+      room?.gameID === this.lobbyConfig.gameID ||
       this.lobbyConfig.gameRecord !== undefined ||
       this.lobbyConfig.gameStartInfo?.config.gameType === GameType.Singleplayer;
 
@@ -1032,7 +1034,7 @@ export class Transport {
     return false;
   }
 
-  private sendIntent(intent: Intent) {
+  public sendIntent(intent: Intent) {
     if (this.intentGate !== null && !this.intentGate(intent)) return;
     const msg = {
       type: "intent",

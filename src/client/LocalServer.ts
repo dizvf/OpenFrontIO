@@ -4,6 +4,7 @@ import {
   StampedIntent,
   Turn,
 } from "@openfront/engine-api/Schemas";
+import { cast } from "@openfront/engine-api/Ultimates";
 import { EventBus } from "@openfront/shared/EventBus";
 import {
   createPartialGameRecord,
@@ -23,6 +24,7 @@ import { ClientEnv } from "src/client/ClientEnv";
 import { z } from "zod";
 import { getApiBase } from "./Api";
 import { getAuthHeader, getPersistentID } from "./Auth";
+import { room } from "./BeaconRooms";
 import { LobbyConfig } from "./ClientGameRunner";
 import {
   GameSpeedDownIntentEvent,
@@ -88,7 +90,24 @@ export class LocalServer {
     this.clientMessage = clientMessage;
   }
 
+  private charge = 0;
+  private online?: typeof room;
   start() {
+    if (room && room.gameID === this.lobbyConfig.gameID) {
+      this.online = room;
+      this.clientID = room.me;
+      room.socket.onmessage = (e) => this.clientMessage(JSON.parse(e.data));
+      this.clientConnect();
+      const info = this.lobbyConfig.gameStartInfo!;
+      this.clientMessage({
+        type: "start",
+        gameStartInfo: info,
+        turns: [],
+        lobbyCreatedAt: info.lobbyCreatedAt,
+        myClientID: this.clientID,
+      });
+      return;
+    }
     console.log("local server starting");
     this.turnCheckInterval = setInterval(() => {
       const turnIntervalMs =
@@ -174,7 +193,13 @@ export class LocalServer {
   }
 
   onMessage(clientMsg: ClientMessage) {
+    if (this.online && clientMsg.type !== "rejoin") {
+      if (clientMsg.type === "intent")
+        this.online.socket.send(JSON.stringify(clientMsg.intent));
+      return;
+    }
     if (clientMsg.type === "rejoin") {
+      this.online?.socket.send("ready");
       if (!this.clientID) {
         throw new Error("missing clientID");
       }
@@ -192,6 +217,11 @@ export class LocalServer {
         ...clientMsg.intent,
         clientID: this.clientID!,
       };
+      if (stampedIntent.type === "ultimate") {
+        const stamp = cast(this.charge, this.turns.length, stampedIntent.key);
+        if (!stamp || this.paused) return;
+        this.charge = stamp;
+      }
       if (stampedIntent.type === "toggle_pause") {
         if (stampedIntent.paused) {
           // Pausing: add intent and end turn before pause takes effect
@@ -293,6 +323,11 @@ export class LocalServer {
   }
 
   public endGame() {
+    if (this.online) {
+      this.online.socket.onclose = null;
+      this.online.socket.close();
+      return;
+    }
     console.log("local server ending game");
     clearInterval(this.turnCheckInterval);
     this.stopHeartbeat?.();

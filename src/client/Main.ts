@@ -33,6 +33,7 @@ import {
   retrySteamSignIn,
   userAuth,
 } from "./Auth";
+import { mountRooms } from "./BeaconRooms";
 import {
   bootInterruptsAllowed,
   CLAIM_PROMPT_KEY,
@@ -582,7 +583,9 @@ class Client {
     // site key's domain allowlist, so rendering the widget there just fails —
     // and replays never send a token anyway (see getTurnstileToken below).
     const turnstilePrefetch =
-      isSteamShell() || isReplayShellHost(window.location.hostname)
+      ClientEnv.env() === GameEnv.Dev ||
+      isSteamShell() ||
+      isReplayShellHost(window.location.hostname)
         ? null
         : getTurnstileToken();
     // A prefetch that fails is not an error anyone has asked about yet: the
@@ -596,9 +599,10 @@ class Client {
     await customElements.whenDefined("mobile-nav-bar");
     await customElements.whenDefined("desktop-nav-bar");
 
+    mountRooms();
     const openFrontFont = new FontFace(
       "OpenFront",
-      `url(${assetUrl("fonts/OpenFront.ttf")})`,
+      `url(${assetUrl("fonts/overpass-bold.woff")})`,
     );
     document.fonts.add(openFrontFont);
     openFrontFont.load().catch(() => {});

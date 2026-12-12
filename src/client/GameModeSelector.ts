@@ -1,5 +1,6 @@
 import { GameMapType, GameType } from "@openfront/engine-api/game/GameTypes";
 import { UserMeResponse } from "@openfront/shared/ApiSchemas";
+import { assetUrl as beaconAsset } from "@openfront/shared/AssetUrls";
 import { PublicGameInfo, PublicGames } from "@openfront/shared/WireSchemas";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
@@ -552,6 +553,7 @@ export class GameModeSelector extends LitElement {
   }
 
   private openLobbyFeed(refreshList = false) {
+    if (document.querySelector("meta[name=beacon]")) return;
     this.feedWanted = true;
     this.feedGaveUp = false;
     if (lobbyFeedSuspended(this.desktopSessionState)) {
@@ -646,6 +648,31 @@ export class GameModeSelector extends LitElement {
   }
 
   render() {
+    if (document.querySelector("meta[name=beacon]")) {
+      return html`<section class="flex flex-col gap-4 px-4 sm:px-0">
+        <div
+          style="background:linear-gradient(95deg,#0c2435 42%,#0c243511),url('${beaconAsset("maps/africa/thumbnail.webp")}') right center/contain no-repeat #16445f;border-radius:16px;padding:clamp(18px,4vw,42px);color:white"
+        >
+          <strong style="color:#ffca68;letter-spacing:.15em"
+            >BEACON FRONT</strong
+          >
+          <h2 style="font-weight:bold;font-size:clamp(22px,4vw,38px)">
+            Choose your ultimate
+          </h2>
+          <p style="max-width:32ch;margin:8px 0">
+            Collect interest or boost wages. Your first choice lasts the match.
+          </p>
+          <p>Private rooms · Africa · 2–6 players</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 h-14">
+          ${this.renderSmallActionCard(translateText("main.solo"), this.openSinglePlayerModal, PRIMARY_ACTION)}
+          ${this.renderSmallActionCard("Private room", () => document.dispatchEvent(new Event("beacon-room")), SECONDARY_ACTION)}
+        </div>
+        <div class="h-14">
+          ${this.renderSmallActionCard(translateText("main.tutorial"), this.startTutorial, TUTORIAL_ACTION)}
+        </div>
+      </section>`;
+    }
     const ffa = this.lobbies?.games?.["ffa"]?.[0];
     const teams = this.lobbies?.games?.["team"]?.[0];
     const special = this.lobbies?.games?.["special"]?.[0];

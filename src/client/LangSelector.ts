@@ -317,7 +317,7 @@ export class LangSelector extends LitElement {
       "clan-map-view",
     ];
 
-    document.title = this.translateText("main.title") ?? document.title;
+    document.title = "Beacon Front";
 
     document.querySelectorAll("[data-i18n]").forEach((element) => {
       const key = element.getAttribute("data-i18n");

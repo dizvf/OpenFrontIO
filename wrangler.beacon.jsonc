@@ -1,0 +1,9 @@
+{
+ "name":"beacon-front",
+ "main":"beacon-worker.ts",
+ "compatibility_date":"2026-06-01",
+ "workers_dev":true,
+ "assets":{"directory":"./static","binding":"ASSETS","run_worker_first":["/room/*","/health","/_assets/maps/world10000/*"]},
+ "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"Room"}]},
+ "migrations":[{"tag":"v1","new_sqlite_classes":["Room"]}]
+}

@@ -12,7 +12,7 @@ export function getApiBase() {
     if (apiDomain) {
       return `https://${apiDomain}`;
     }
-    return localStorage.getItem("apiHost") ?? "http://localhost:8787";
+    return window.location.origin;
   }
 
   return `https://api.${domainname}`;
