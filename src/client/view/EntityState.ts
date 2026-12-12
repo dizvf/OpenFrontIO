@@ -158,6 +158,7 @@ export function playerStateFromUpdate(pu: PlayerUpdate): PlayerState {
   return {
     smallID: pu.smallID!,
     isAlive: pu.isAlive!,
+    ultimate: pu.ultimate,
     isDisconnected: pu.isDisconnected!,
     killedBy: pu.killedBy ?? null,
     deathPosition: pu.deathPosition ?? null,

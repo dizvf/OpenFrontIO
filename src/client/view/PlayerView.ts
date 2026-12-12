@@ -615,6 +615,9 @@ export class PlayerView implements PlayerLike {
   hasSpawned(): boolean {
     return this.state.hasSpawned;
   }
+  ultimate() {
+    return this.state.ultimate ?? 0;
+  }
   isDisconnected(): boolean {
     return this.state.isDisconnected;
   }

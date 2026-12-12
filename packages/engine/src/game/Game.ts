@@ -351,6 +351,7 @@ export interface Player extends PlayerLike {
   /** Counter bumped on every ownership change of one of this player's tiles (also when its border set can change). */
   tileChangeVersion(): number;
 
+  ultimate: number;
   isDisconnected(): boolean;
   markDisconnected(
     isDisconnected: boolean,

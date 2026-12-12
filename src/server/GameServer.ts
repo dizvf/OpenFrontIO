@@ -20,6 +20,7 @@ import {
   Turn,
   Winner,
 } from "@openfront/engine-api/Schemas";
+import { cast } from "@openfront/engine-api/Ultimates";
 import {
   adjustForTeams,
   assignTeamsLobbyPreview,
@@ -204,6 +205,7 @@ function defaultGameServerDeps(): GameServerDeps {
 }
 
 export class GameServer {
+  private charges = new Map<string, number>();
   // Compares the per-turn state hashes clients report; a disagreeing client
   // is told once and its votes are ignored from then on.
   private readonly desync = new DesyncDetector();
@@ -415,6 +417,16 @@ export class GameServer {
       return finish(denied);
     }
 
+    if (stamped.type === "ultimate") {
+      const stamp = cast(
+        this.charges.get(actor.clientID) ?? 0,
+        serverTick,
+        stamped.key,
+      );
+      if (!stamp || this.paused || !this.hasStarted())
+        return finish({ status: 400, error: "Ultimate unavailable" });
+      this.charges.set(actor.clientID, stamp);
+    }
     switch (stamped.type) {
       case "kick_player": {
         // Resolve the target to a clientID: an explicit clientID, or an account

@@ -5,6 +5,7 @@ import {
   Structures,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import { rules } from "@openfront/engine-api/Ultimates";
 import { zInt, zPlayerRef } from "@openfront/engine-lib/snapshot/SnapshotType";
 import { getMode, simpleHash } from "@openfront/engine-lib/Util";
 import { z } from "zod";
@@ -97,8 +98,13 @@ export class PlayerExecution implements Execution {
     }
 
     const troopInc = this.config.troopIncreaseRate(this.player);
-    this.player.addTroops(troopInc);
-    const goldFromWorkers = this.config.goldAdditionRate(this.player);
+    const boosted =
+      this.player.ultimate < 0 && ticks + this.player.ultimate < rules.duration;
+    this.player.addTroops(
+      boosted ? Math.floor(troopInc * rules.recruitment) : troopInc,
+    );
+    const goldFromWorkers =
+      this.config.goldAdditionRate(this.player) * (boosted ? rules.wages : 1n);
     this.player.addGold(goldFromWorkers);
 
     // Record stats

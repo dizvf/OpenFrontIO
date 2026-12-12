@@ -61,6 +61,7 @@ export interface EmojiData {
 export interface PlayerState {
   smallID: number;
   isAlive: boolean;
+  ultimate?: number;
   isDisconnected: boolean;
   killedBy: string | null;
   deathPosition: number | null;

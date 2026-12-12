@@ -4,6 +4,7 @@ import {
   StampedIntent,
   Turn,
 } from "@openfront/engine-api/Schemas";
+import { cast, interest } from "@openfront/engine-api/Ultimates";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
 import { simpleHash } from "@openfront/engine-lib/Util";
 import { Execution, Game } from "../game/Game";
@@ -66,6 +67,14 @@ export class Executor {
 
     // create execution
     switch (intent.type) {
+      case "ultimate": {
+        const stamp = cast(player.ultimate, this.mg.ticks(), intent.key);
+        if (stamp && player.isAlive() && !player.isDisconnected()) {
+          player.ultimate = stamp;
+          if (stamp > 0) player.addGold(interest(player.gold()));
+        }
+        return new NoOpExecution();
+      }
       case "attack": {
         return new AttackExecution(
           intent.troops,

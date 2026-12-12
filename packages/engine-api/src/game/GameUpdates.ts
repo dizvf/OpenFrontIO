@@ -256,6 +256,7 @@ export interface PlayerUpdate {
   smallID?: number;
   playerType?: PlayerType;
   isAlive?: boolean;
+  ultimate?: number;
   isDisconnected?: boolean;
   killedBy?: ClientID | null;
   deathPosition?: number | null;

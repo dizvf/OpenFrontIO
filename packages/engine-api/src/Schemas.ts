@@ -23,6 +23,7 @@ export type GameID = string;
 export type ClientID = string;
 
 export type Intent =
+  | z.infer<typeof UltimateIntentSchema>
   | SpawnIntent
   | AttackIntent
   | CancelAttackIntent
@@ -568,6 +569,10 @@ export const ToggleGameStartTimerIntentSchema = z.object({
   type: z.literal("toggle_game_start_timer"),
 });
 
+export const UltimateIntentSchema = z.object({
+  type: z.literal("ultimate"),
+  key: z.enum(["bank", "industry"]),
+});
 export const IntentSchema = z.compile(
   z.discriminatedUnion("type", [
     AttackIntentSchema,
@@ -595,6 +600,7 @@ export const IntentSchema = z.compile(
     TogglePauseIntentSchema,
     UpdateGameConfigIntentSchema,
     ToggleGameStartTimerIntentSchema,
+    UltimateIntentSchema,
   ]),
 );
 

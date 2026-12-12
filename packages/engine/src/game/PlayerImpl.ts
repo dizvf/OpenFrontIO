@@ -197,6 +197,7 @@ export class PlayerImpl implements Player {
   public _alliances: MutableAlliance[] = [];
 
   private _spawnTile: TileRef | undefined;
+  ultimate = 0;
   private _isDisconnected = false;
   private _disconnectSnapshot: DisconnectSnapshot | null = null;
   private _playable = false;
@@ -389,6 +390,7 @@ export class PlayerImpl implements Player {
       smallID: this.smallID(),
       playerType: this.type(),
       isAlive: this.isAlive(),
+      ultimate: this.ultimate,
       isDisconnected: this.isDisconnected(),
       killedBy: deathStats?.killedBy ?? null,
       deathPosition: deathStats?.deathPosition ?? null,
@@ -2031,6 +2033,7 @@ export class PlayerImpl implements Player {
       outgoingLandAttacks: this._outgoingLandAttacks.map((a) => w.attack(a)),
       alliances: this._alliances.map((a) => w.alliance(a)),
       spawnTile: this._spawnTile ?? null,
+      ultimate: this.ultimate,
       isDisconnected: this._isDisconnected,
       disconnectSnapshot: this._disconnectSnapshot
         ? { ...this._disconnectSnapshot }
@@ -2109,6 +2112,7 @@ export class PlayerImpl implements Player {
     this._outgoingLandAttacks = s.outgoingLandAttacks.map((i) => r.attack(i));
     this._alliances = s.alliances.map((i) => r.alliance(i));
     this._spawnTile = s.spawnTile ?? undefined;
+    this.ultimate = s.ultimate;
     this._isDisconnected = s.isDisconnected;
     this._disconnectSnapshot = s.disconnectSnapshot
       ? { ...s.disconnectSnapshot }
@@ -2183,6 +2187,7 @@ export const PlayerSnapshot = snapshotType({
     outgoingLandAttacks: z.array(zRef()),
     alliances: z.array(zRef()),
     spawnTile: zTile().nullable(),
+    ultimate: zInt(),
     isDisconnected: z.boolean(),
     disconnectSnapshot: z
       .object({

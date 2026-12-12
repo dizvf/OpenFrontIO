@@ -11,6 +11,7 @@ import type { PlayerState } from "../render/types";
 export function applyStateUpdate(target: PlayerState, pu: PlayerUpdate): void {
   // smallID is identity — never changes for a given player.
   if (pu.isAlive !== undefined) target.isAlive = pu.isAlive;
+  if (pu.ultimate !== undefined) target.ultimate = pu.ultimate;
   if (pu.isDisconnected !== undefined)
     target.isDisconnected = pu.isDisconnected;
   if (pu.killedBy !== undefined) target.killedBy = pu.killedBy;

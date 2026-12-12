@@ -96,6 +96,7 @@ import {
   SendUpgradeStructureIntentEvent,
   Transport,
 } from "./Transport";
+import { UltimatePanel } from "./UltimatePanel";
 import {
   GRAPHICS_KEY,
   USER_SETTINGS_CHANGED_EVENT,
@@ -964,6 +965,7 @@ async function createClientGame(
 }
 
 export class ClientGameRunner {
+  private powers = new UltimatePanel();
   private myPlayer: PlayerView | null = null;
   private isActive = false;
 
@@ -1110,6 +1112,14 @@ export class ClientGameRunner {
         this.eventBus.emit(new SendHashEvent(hu.tick, hu.hash));
       });
       this.gameView.update(gu);
+      const owner = this.gameView.myPlayer();
+      if (owner && !this.gameView.config().isReplay())
+        this.powers.draw(
+          owner.isAlive(),
+          owner.ultimate(),
+          this.gameView.ticks(),
+          (key) => this.transport.sendIntent({ type: "ultimate", key }),
+        );
       const pauseUpdates = gu.updates[GameUpdateType.GamePaused];
       if (pauseUpdates?.length) {
         this.healthPaused = pauseUpdates[pauseUpdates.length - 1].paused;
@@ -1335,6 +1345,7 @@ export class ClientGameRunner {
 
     this.isActive = false;
     this.metrics?.stop();
+    this.powers.close();
     this.transport.leaveGame();
     if (this.connectionCheckInterval) {
       clearInterval(this.connectionCheckInterval);

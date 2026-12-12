@@ -47,6 +47,7 @@ export function diffPlayerUpdate(
     prev.smallID === next.smallID &&
     prev.playerType === next.playerType &&
     prev.isAlive === next.isAlive &&
+    prev.ultimate === next.ultimate &&
     prev.isDisconnected === next.isDisconnected &&
     prev.killedBy === next.killedBy &&
     prev.deathPosition === next.deathPosition &&
@@ -101,6 +102,7 @@ export function diffPlayerUpdate(
   setIfDifferent("smallID", prev.smallID === next.smallID);
   setIfDifferent("playerType", prev.playerType === next.playerType);
   setIfDifferent("isAlive", prev.isAlive === next.isAlive);
+  setIfDifferent("ultimate", prev.ultimate === next.ultimate);
   setIfDifferent("isDisconnected", prev.isDisconnected === next.isDisconnected);
   setIfDifferent("killedBy", prev.killedBy === next.killedBy);
   setIfDifferent("deathPosition", prev.deathPosition === next.deathPosition);
