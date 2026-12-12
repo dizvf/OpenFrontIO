@@ -34,6 +34,19 @@ export class Footer extends LitElement {
   }
 
   render() {
+    if (document.querySelector("meta[name=beacon]"))
+      return html`<footer class="p-3 text-center text-sm text-white">
+        © OpenFront and Contributors · Independent fork ·
+        <a class="underline" href="https://github.com/dizvf/OpenFrontIO"
+          >AGPL source</a
+        >
+        ·
+        <a
+          class="underline"
+          href="https://github.com/dizvf/OpenFrontIO/blob/main/docs/BEACON.md"
+          >Licenses and credits</a
+        >
+      </footer>`;
     // Scaled to 3/4 on compact screens (styles.css), like the nav bar, from sm
     // up so phones keep their full-size footer.
     return html`

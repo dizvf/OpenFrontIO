@@ -2133,10 +2133,11 @@ export class PlayerImpl implements Player {
 
 export const PlayerSnapshot = snapshotType({
   name: "Player",
-  version: 2,
+  version: 3,
   migrations: {
     // v1 had no scenario nations, so none was playable.
     1: (d) => ({ ...d, playable: false }),
+    2: (d) => ({ ...d, ultimate: 0 }),
   },
   schema: z.object({
     smallID: zInt(),

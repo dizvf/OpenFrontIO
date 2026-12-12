@@ -1,8 +1,14 @@
+# Beacon Front
+
+[Play on Cloudflare](https://beacon-front.diz-vf09.workers.dev/) · [Setup, credits and ability catalog](docs/BEACON.md) · [AGPL-3.0](LICENSE)
+
+Independent modifications dated December 12, 2026. Forked from openfrontio/OpenFrontIO at ad36432. Uses the existing game engine, renderer, map loader and solo lobby. Select **Solo** or **Private room** on a WebGL2 device. The deployment uses a separate turn service. The original project documentation below describes upstream infrastructure.
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="proprietary/images/OpenFrontLogoDark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="proprietary/images/OpenFrontLogo.svg">
-    <img src="proprietary/images/OpenFrontLogo.svg" alt="OpenFrontIO Logo" width="300">
+    <source media="(prefers-color-scheme: dark)" srcset="beacon/images/OpenFrontLogoDark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="beacon/images/OpenFrontLogo.svg">
+    <img src="beacon/images/OpenFrontLogo.svg" alt="Beacon Front" width="300">
   </picture>
 </p>
 

@@ -1,4 +1,46 @@
-# Ability inventory and compatibility
+# Beacon Front · December 12, 2026
+
+[Play](https://beacon-front.diz-vf09.workers.dev/) · [Complete fork](https://github.com/dizvf/OpenFrontIO) · [License](../LICENSE) · [Download source](https://github.com/dizvf/OpenFrontIO/archive/refs/heads/main.zip)
+
+This independent fork of [OpenFrontIO](https://github.com/openfrontio/OpenFrontIO/tree/ad36432) modifies the upstream client, turn protocol, engine, player snapshots, assets and deployment. No official affiliation. © OpenFront and Contributors. © OpenFront LLC and contributors. © 2024 WarFront.io Team. © TERRON.io. Code under AGPL-3.0 with the additional terms in [LICENSE](../LICENSE). See [Terron notice](TERRON-NOTICE.md) and [Terron source](https://github.com/terron-io/game). OpenFront contributors' [resources](../resources) including maps are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The renamed web manifest retains that license. New Beacon art in beacon/ is CC BY-SA 4.0. Proprietary branding, font and music are excluded. The earlier upstream history still carries the upstream asset restrictions.
+
+## Play and balance
+
+Use a desktop or mobile browser with accelerated WebGL2. Choose Solo for the original game settings and map picker. To play together, open Private room, create, share the eight-character code and have guests enter it and select Join. The host starts when everyone appears. Use a nickname you are comfortable sharing. Rooms are unlisted, with no authentication beyond possession of the code.
+
+Spawn on land. Open Ultimate near the top of the map. The first activation fixes one choice per player for the round. The first charge is ready at turn 300 (30 seconds at normal speed). Each cast consumes one charge. The next arrives 600 turns later. There is no separate gold fee. Both effects are self-only.
+
+* Central Bank instantly adds 10% of current gold up to 75,000. This replaces passive interest.
+* Industrial Revolution (Fuel) triples worker wages for 200 ticks and halves recruitment. This replaces Terron's transport speed boost.
+
+[Balance configuration](../packages/engine-api/src/Ultimates.ts) controls availability, timings, multipliers and cap. Times include the spawn phase. These are starting values without competitive playtesting. Version 3 player snapshots migrate earlier records with no choice. Use the matching client and server version and start fresh rooms after updates.
+
+## Local setup and deployment
+
+Linux or WSL with Git, Node 24.15+ (24.x), npm 12.1.0 and GNU split. Run in a clean checkout. The first asset build needs several GB of disk space.
+
+```sh
+git clone https://github.com/dizvf/OpenFrontIO.git
+cd OpenFrontIO
+npm install --global --ignore-scripts npm@12.1.0
+npm ci --ignore-scripts
+node_modules/.bin/tsc --noEmit
+node_modules/.bin/vitest run tests/Beacon.test.ts
+sh beacon-build.sh
+npx --yes wrangler@4.173.1 dev -c wrangler.beacon.jsonc --local --port 8787
+```
+
+Open http://127.0.0.1:8787 and run `node scripts/beacon-smoke.mjs` in another terminal to check two sockets. Rebuild after changes. From a source archive without Git history, set up a Git checkout first or replace the git rev-parse expression in the build script with the archived commit ID.
+
+For manual publication after building, run `npx --yes wrangler@4.173.1 login` then `npx --yes wrangler@4.173.1 deploy -c wrangler.beacon.jsonc`. Select the correct account if prompted. Check /health and the menu. The [configuration](../wrangler.beacon.jsonc) creates a Worker with ASSETS for static files and ROOMS for SQLite-backed Room Durable Objects via migration v1. No D1, KV, R2 or runtime secrets are needed. The largest map is split during build and streamed by the Worker.
+
+[GitHub Actions](../.github/workflows/beacon.yml) builds and tests pushes to main. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in [repository secrets](https://github.com/dizvf/OpenFrontIO/settings/secrets/actions). Use a [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens) with Workers Scripts Edit for the target account only. No custom domain or zone routes are used. Run Beacon Front manually from Actions or push to main. Missing credentials result in build-only mode. Never put tokens in source or share a Wrangler login session with CI.
+
+## Hosting limits
+
+Pages alone cannot run upstream's clustered Node lobby service. The Worker serves the original Vite client. In private matches one object owns membership, identity stamping, turn order, charge costs and cooldowns. It validates the intent schema and discards administrative commands. The deterministic simulation on each client checks life and applies effects. The room does not run a second world simulation or verify client hashes. Solo uses OpenFront's local server and is not tamper-proof. No external accounts, public matchmaking, purchases, online saves, replays service or ranked play are provided. Some upstream navigation may still reference these services.
+
+Rooms support 2–6 players on Africa with 45 bots, FFA and a one-hour limit. No live late join or reconnect. A departing player is marked disconnected. Rooms run in memory and end on last departure, eviction, deployment or timeout. No persistent match recovery. Connected rooms consume Workers and Durable Object quotas.
 
 Inspected the [TERRON.io snapshot](https://github.com/terron-io/game/tree/8e1329633bc9d6cdeb9235e7070a8f6c43e5056f) on December 12, 2026. This catalog describes its published source. Live deployment settings, progression services and event overrides may differ.
 
